@@ -199,8 +199,14 @@ open class PagerTabStripViewController: UIViewController, UIScrollViewDelegate {
         return CGFloat(index) * containerView.bounds.width
     }
 
+    /// Width of each child page. Never exceeds the container (slot) width, so pages
+    /// don't overlap neighbouring slots when `containerView` is narrower than `view`.
+    open var pageContentWidth: CGFloat {
+        return min(view.bounds.width, containerView.bounds.width)
+    }
+
     open func offsetForChild(at index: Int) -> CGFloat {
-        return (CGFloat(index) * containerView.bounds.width) + ((containerView.bounds.width - view.bounds.width) * 0.5)
+        return (CGFloat(index) * containerView.bounds.width) + ((containerView.bounds.width - pageContentWidth) * 0.5)
     }
 
     open func offsetForChild(viewController: UIViewController) throws -> CGFloat {
@@ -243,12 +249,12 @@ open class PagerTabStripViewController: UIViewController, UIScrollViewDelegate {
             let pageOffsetForChild = self.pageOffsetForChild(at: index)
             if abs(containerView.contentOffset.x - pageOffsetForChild) < containerView.bounds.width {
                 if childController.parent != nil {
-                    childController.view.frame = CGRect(x: offsetForChild(at: index), y: 0, width: view.bounds.width, height: containerView.bounds.height)
+                    childController.view.frame = CGRect(x: offsetForChild(at: index), y: 0, width: pageContentWidth, height: containerView.bounds.height)
                     childController.view.autoresizingMask = [.flexibleHeight, .flexibleWidth]
                 } else {
                     childController.beginAppearanceTransition(true, animated: false)
                     addChild(childController)
-                    childController.view.frame = CGRect(x: offsetForChild(at: index), y: 0, width: view.bounds.width, height: containerView.bounds.height)
+                    childController.view.frame = CGRect(x: offsetForChild(at: index), y: 0, width: pageContentWidth, height: containerView.bounds.height)
                     childController.view.autoresizingMask = [.flexibleHeight, .flexibleWidth]
                     containerView.addSubview(childController.view)
                     childController.didMove(toParent: self)
